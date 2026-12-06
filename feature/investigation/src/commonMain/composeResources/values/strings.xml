@@ -1,0 +1,19 @@
+<resources>
+    <string name="attempt_expired">Лимит времени исчерпан.</string>
+    <string name="submit_fix">Сдать исправление</string>
+    <string name="retry_investigation">Повторить расследование</string>
+    <string name="restart">Начать заново</string>
+    <string name="restart_title">Начать расследование заново?</string>
+    <string name="restart_description">Улики, история и потраченное время этой попытки будут сброшены.</string>
+    <string name="cancel">Отмена</string>
+    <string name="ticket_rating">Тикет закрыт · оценка %1$s</string>
+    <string name="return_to_ticket">К тикету</string>
+    <string name="back">Назад</string>
+    <string name="fixes_title">Исправления</string>
+    <string name="fixes_hint">Подтверди гипотезу, чтобы открыть варианты исправления.</string>
+    <string name="fix_applied">Применено: %1$s</string>
+    <string name="fix_cost">%1$s · %2$d мин</string>
+    <string name="fix_test">Проверить исправление · %1$d мин</string>
+    <string name="diagnostic_done">%1$s · выполнено</string>
+    <string name="diagnostic_cost">%1$s · %2$d мин</string>
+</resources>

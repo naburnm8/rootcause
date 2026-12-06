@@ -49,7 +49,8 @@ fun IssueDetailsScreen(
     details: IssueDetailsUiModel,
     modifier: Modifier = Modifier,
     onBack: () -> Unit = {},
-    onPrimaryAction: () -> Unit = {}
+    onPrimaryAction: () -> Unit = {},
+    primaryActionLabel: String? = null
 ) {
     val issue = details.issue
     Scaffold(
@@ -83,7 +84,7 @@ fun IssueDetailsScreen(
                         ),
                         shape = RoundedCornerShape(12.dp)
                     ) {
-                        val action = when (issue.status) {
+                        val action = primaryActionLabel ?: when (issue.status) {
                             IssueStatus.TO_DO -> "Начать расследование"
                             IssueStatus.IN_PROGRESS -> "Продолжить расследование"
                             IssueStatus.DONE -> "Просмотреть результат"
@@ -148,16 +149,18 @@ fun IssueDetailsScreen(
                     details.actualResult,
                 )
             }
-            HorizontalDivider(color = border)
-            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.weight(1f)) { SectionTitle(label = "Коментарии") }
-                    Text("${details.comments.size} коментария", color = muted, fontSize = 12.sp)
-                }
-                details.comments.forEach {
-                    comment -> IssueCommentItem(
-                        comment = comment
-                    )
+            if (details.comments.isNotEmpty()) {
+                HorizontalDivider(color = border)
+                Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) { SectionTitle(label = "Комментарии") }
+                        Text("${details.comments.size} комментария", color = muted, fontSize = 12.sp)
+                    }
+                    details.comments.forEach {
+                        comment -> IssueCommentItem(
+                            comment = comment
+                        )
+                    }
                 }
             }
             Spacer(Modifier.height(4.dp))

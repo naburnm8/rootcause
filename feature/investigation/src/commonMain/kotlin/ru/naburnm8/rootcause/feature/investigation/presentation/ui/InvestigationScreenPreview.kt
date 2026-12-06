@@ -8,7 +8,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.tooling.preview.Preview
 import ru.naburnm8.rootcause.core.ds.RootCauseTheme
 import ru.naburnm8.rootcause.engine.CaseEngine
-import ru.naburnm8.rootcause.engine.case.duplicateOrderPreviewCase
+import ru.naburnm8.rootcause.engine.data.CampaignRepository
 import ru.naburnm8.rootcause.engine.player.PlayerProgress
 import ru.naburnm8.rootcause.feature.investigation.presentation.uimodel.InvestigationToolUiModel
 
@@ -16,7 +16,7 @@ import ru.naburnm8.rootcause.feature.investigation.presentation.uimodel.Investig
 @Composable
 @Preview
 private fun InvestigationScreenPreview() {
-    val engine = remember { CaseEngine(duplicateOrderPreviewCase()) }
+    val engine = remember { CaseEngine(CampaignRepository().tickets.first { it.id == "OMNI-102" }.scenario) }
     val progress = remember { PlayerProgress() }
 
     var caseState by remember(engine) { mutableStateOf(engine.initialState()) }
@@ -47,9 +47,7 @@ private fun InvestigationScreenPreview() {
             caseDefinition = definition,
             runnerScreen = screen,
             progress = progress,
-            reduce = { state, progress, action ->
-                caseState = engine.reduce(state, progress, action)
-            },
+            dispatch = { action -> caseState = engine.reduce(caseState, progress, action) },
             investigationTools = mockTools
         )
     }

@@ -3,6 +3,7 @@ package ru.naburnm8.rootcause.engine
 import ru.naburnm8.rootcause.engine.case.CaseDefinition
 import ru.naburnm8.rootcause.engine.case.CaseState
 import ru.naburnm8.rootcause.engine.case.CaseStatus
+import ru.naburnm8.rootcause.engine.case.hypothesis.HypothesisVerificationOutcome
 import ru.naburnm8.rootcause.engine.case.hypothesis.HypothesisVerificationRecord
 import ru.naburnm8.rootcause.engine.case.log.CaseLogEntry
 import ru.naburnm8.rootcause.engine.case.log.CaseLogKind
@@ -22,6 +23,8 @@ class CaseEngine(val definition: CaseDefinition) {
         definition.screens.first { it.id == state.screenId }
 
     fun reduce(state: CaseState, progress: PlayerProgress, action: GameAction): CaseState {
+        if (state.status == CaseStatus.EXPIRED && action == GameAction.SubmitFix && state.fixTestPassed == true)
+            return submitFix(state)
         if (state.status != CaseStatus.ACTIVE) return state.copy(lastResult = "Тикет уже завершён")
         return when (action) {
             is GameAction.RunnerEvent -> runnerEvent(state, action.eventId)
@@ -29,8 +32,8 @@ class CaseEngine(val definition: CaseDefinition) {
             is GameAction.CombineClues -> combine(state, progress, action.clueIds)
             is GameAction.VerifyHypothesis -> verify(state, progress, action.hypothesisId, action.optionId)
             is GameAction.ImplementFix -> implementFix(state, progress, action.fixId)
-            GameAction.TestFix -> testFix(state, progress)
-            GameAction.SubmitFix -> submitFix(state, progress)
+            GameAction.TestFix -> testFix(state)
+            GameAction.SubmitFix -> submitFix(state)
         }
     }
 
@@ -51,7 +54,7 @@ class CaseEngine(val definition: CaseDefinition) {
             ?: return state.copy(lastResult = "Неизвестное действие")
         if (d.toolId !in progress.unlockedToolIds) return state.copy(lastResult = "Инструмент не открыт")
         if (!d.repeatable && id in state.performedDiagnosticIds) return state.copy(lastResult = d.result)
-        val cost = adjustedCost(d.costMinutes, progress, d.toolId)
+        val cost = d.costMinutes
         if (!canSpend(state, cost)) return noTime(state)
         return advance(state, cost, d.result, CaseLogKind.DIAGNOSTIC, d.reveals)
             .copy(performedDiagnosticIds = state.performedDiagnosticIds + id)
@@ -84,7 +87,7 @@ class CaseEngine(val definition: CaseDefinition) {
         val option = hypothesis.verificationOptions.firstOrNull { it.id == optionId }
             ?: return state.copy(lastResult = "Способ проверки не найден")
         if (option.toolId !in progress.unlockedToolIds) return state.copy(lastResult = "Инструмент не открыт")
-        val cost = adjustedCost(option.minutes, progress, option.toolId)
+        val cost = option.minutes
         if (!canSpend(state, cost)) return noTime(state)
         return advance(state, cost, option.result, CaseLogKind.VERIFICATION, option.reveals).copy(
             verificationRecords = state.verificationRecords + (hypothesisId to HypothesisVerificationRecord(
@@ -95,40 +98,43 @@ class CaseEngine(val definition: CaseDefinition) {
         )
     }
 
-    private fun adjustedCost(
-        base: Int,
-        progress: PlayerProgress,
-        toolId: String
-    ): Int {
-        // Extension point: tool-specific upgrade ranks, stacked multipliers and cost cap.
-        // The prototype intentionally charges authored base cost until balancing is implemented.
-        require(base >= 0)
-        return base
-    }
-
     private fun implementFix(
         state: CaseState,
         progress: PlayerProgress,
         fixId: String
     ): CaseState {
-        // Future work: skill requirements, implementation time, rollback, fix side effects.
-        TODO("Implement fix application and rollback before enabling the Fixes panel")
+        val fix = definition.fixes.firstOrNull { it.id == fixId }
+            ?: return state.copy(lastResult = "Исправление не найдено")
+        if (fix.id == state.activeFixId) return state.copy(lastResult = "Исправление уже применено")
+        if (fix.requiredSkillsIds.any { (progress.skills[it] ?: 0) == 0 })
+            return state.copy(lastResult = "Для исправления нужен дополнительный навык")
+        if (fix.hypothesisId != null &&
+            state.verificationRecords[fix.hypothesisId]?.outcome != HypothesisVerificationOutcome.CONFIRMED)
+            return state.copy(lastResult = "Сначала подтверди гипотезу")
+        if (!canSpend(state, fix.implementationMinutes)) return noTime(state)
+        return advance(state, fix.implementationMinutes, "Применено: ${fix.title}", CaseLogKind.FIX)
+            .copy(activeFixId = fix.id, fixTestPassed = null)
     }
 
-    private fun testFix(
-        state: CaseState,
-        progress: PlayerProgress
-    ): CaseState {
-        // Future work: simulated post-fix App Runner outcome and regression tests.
-        TODO("Implement local fix testing before enabling the Fixes panel")
+    private fun testFix(state: CaseState): CaseState {
+        val fix = definition.fixes.firstOrNull { it.id == state.activeFixId }
+            ?: return state.copy(lastResult = "Сначала примени исправление")
+        if (state.fixTestPassed != null) return state.copy(lastResult = fix.testResult)
+        if (!canSpend(state, fix.testMinutes)) return noTime(state)
+        return advance(state, fix.testMinutes, fix.testResult, CaseLogKind.FIX)
+            .copy(fixTestPassed = fix.passesTest)
     }
 
-    private fun submitFix(
-        state: CaseState,
-        progress: PlayerProgress
-    ): CaseState {
-        // Future work: conclusions, grading, XP and persistence of best run.
-        TODO("Implement submission and rewards before enabling the Fixes panel")
+    private fun submitFix(state: CaseState): CaseState {
+        if (state.fixTestPassed != true) return state.copy(lastResult = "Исправление должно пройти проверку")
+        val rating = if (state.elapsedMinutes <= definition.softDeadline) "A" else "B"
+        val message = "Тикет закрыт · оценка $rating"
+        return state.copy(
+            status = CaseStatus.SUBMITTED,
+            rating = rating,
+            lastResult = message,
+            log = state.log + CaseLogEntry(state.elapsedMinutes, CaseLogKind.SYSTEM, message)
+        )
     }
 
     private fun canSpend(state: CaseState, cost: Int) =

@@ -1,0 +1,6 @@
+<resources>
+    <string name="developer_title">Junior Developer</string>
+    <string name="ticket_reporter">Лита · QA Engineer</string>
+    <string name="ticket_assignee">You · Mobile Developer</string>
+    <string name="open_attempt">Открыть попытку</string>
+</resources>

@@ -6,6 +6,17 @@ The app uses MVVM pattern as the base for the screens. The app strives to be Kot
 
 The app uses the shared framework (Kotlin Multiplatform) for every single feature. No feature code must be added to native parts of the project (`iosApp` and `androidApp`) 
 
+## Architecture
+
+Use MVVM in Kotlin Multiplatform. Keep feature code in the corresponding feature module and Android/iOS app targets as entry points.
+
+- Data layer (`data`): DTOs, offline sources and repositories. Repositories map DTOs into domain models and manage access to stored state.
+- View-model layer: domain models and use cases own game rules and operations. ViewModels invoke use cases, handle screen events and expose UI state.
+- Presentation layer (`presentation`): Compose screens and UI models follow the existing feature examples. Screens render state and emit user actions.
+- `shared` wires dependencies and navigation across feature modules. Prefer constructor injection. Koin can be used when the dependency graph warrants it.
+
+The prototype starts in OmniTracker with the five bundled tickets. App Runner and diagnostic tools simulate their results locally.
+
 ## Modules
 
 The app is subdivided into modules, every significant feature must be in a feature-module.

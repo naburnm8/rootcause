@@ -41,10 +41,16 @@ kotlin {
     
     sourceSets {
         androidMain.dependencies {
+            implementation(libs.androidx.activity.compose)
             implementation(libs.compose.uiToolingPreview)
             implementation(libs.compose.uiTooling)
         }
         commonMain.dependencies {
+            implementation(projects.core)
+            implementation(projects.feature.engine)
+            implementation(projects.feature.omnitracker)
+            implementation(projects.feature.issuedetails)
+            implementation(projects.feature.investigation)
             implementation(libs.compose.runtime)
             implementation(libs.compose.foundation)
             implementation(libs.compose.material3)

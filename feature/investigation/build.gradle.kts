@@ -18,6 +18,10 @@ kotlin {
         }
         minSdk = 29
 
+        androidResources {
+            enable = true
+        }
+
         withHostTestBuilder {
         }
 

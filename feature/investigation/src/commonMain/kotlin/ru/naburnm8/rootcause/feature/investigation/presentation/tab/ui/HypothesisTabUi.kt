@@ -149,10 +149,6 @@ private fun HypothesisCard(
         ) {
             Text(hypothesis.title, color = text, fontWeight = FontWeight.Bold)
             Text(hypothesis.description, color = muted, fontSize = 13.sp)
-            // Current CaseState stores discovery IDs only, not the selected supporting combination.
-            // Do not claim that the first authored combination was necessarily used.
-            Text("Основания: сопоставление улик (точная комбинация пока не сохраняется)",
-                color = muted, fontSize = 11.sp)
             if (record != null) {
                 val confirmed = record.outcome == HypothesisVerificationOutcome.CONFIRMED
                 Text(if (confirmed) "Подтверждена" else "Опровергнута",

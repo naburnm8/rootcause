@@ -1,5 +1,12 @@
 package ru.naburnm8.rootcause.feature.omnitracker.presentation.ui
 
+import org.jetbrains.compose.resources.stringResource
+import rootcause.feature.omnitracker.generated.resources.Res
+import rootcause.feature.omnitracker.generated.resources.analysis_description
+import rootcause.feature.omnitracker.generated.resources.analysis_rank
+import rootcause.feature.omnitracker.generated.resources.closed_ticket_count
+import rootcause.feature.omnitracker.generated.resources.developer_profile
+import rootcause.feature.omnitracker.generated.resources.upgrade_analysis
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -18,6 +25,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.LinearProgressIndicator
@@ -55,7 +63,10 @@ fun OmniTrackerScreen(
     developer: DeveloperUiModel,
     modifier: Modifier = Modifier,
     onIssueClick: (IssueUiModel) -> Unit = {},
-    onTabClick: (TrackerTab) -> Unit = {}
+    onTabClick: (TrackerTab) -> Unit = {},
+    selectedTab: TrackerTab = TrackerTab.ISSUES,
+    analysisRank: Int = 0,
+    onUpgradeAnalysis: () -> Unit = {}
 ) {
     var selectedFilter by remember { mutableStateOf<IssueStatus?>(null) }
     val visibleIssues = remember(issues, selectedFilter) {
@@ -65,7 +76,7 @@ fun OmniTrackerScreen(
     Scaffold(
         modifier = modifier,
         containerColor = background,
-        bottomBar = { TrackerBottomBar(selected = TrackerTab.ISSUES, onTabClick = onTabClick) }
+        bottomBar = { TrackerBottomBar(selected = selectedTab, onTabClick = onTabClick) }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier.fillMaxSize().padding(innerPadding),
@@ -74,25 +85,49 @@ fun OmniTrackerScreen(
         ) {
             item { TrackerHeader() }
             item { DeveloperProgress(developer) }
-            item {
-                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text("Мои задачи", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
-                    Text("Назначены на меня · Sprint 01", color = muted, fontSize = 12.sp)
-                }
-            }
-            item {
-                Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    FilterPill("All", selectedFilter == null) { selectedFilter = null }
-                    IssueStatus.entries.forEach { status ->
-                        FilterPill(status.title, selectedFilter == status) { selectedFilter = status }
+            when (selectedTab) {
+                TrackerTab.ISSUES -> {
+                    item {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Text("Мои задачи", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                            Text("Назначены на меня · Sprint 01", color = muted, fontSize = 12.sp)
+                        }
+                    }
+                    item {
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            FilterPill("All", selectedFilter == null) { selectedFilter = null }
+                            IssueStatus.entries.forEach { status ->
+                                FilterPill(status.title, selectedFilter == status) { selectedFilter = status }
+                            }
+                        }
+                    }
+                    if (visibleIssues.isEmpty()) {
+                        item { Text("No issues with this status", color = muted) }
+                    } else {
+                        items(visibleIssues, key = { it.id }) { issue ->
+                            IssueSmallCard(issue = issue, onClick = { onIssueClick(issue) })
+                        }
                     }
                 }
-            }
-            if (visibleIssues.isEmpty()) {
-                item { Text("No issues with this status", color = muted) }
-            } else {
-                items(visibleIssues, key = { it.id }) { issue ->
-                    IssueSmallCard(issue = issue, onClick = { onIssueClick(issue) })
+                TrackerTab.SKILLS -> item {
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(Res.string.analysis_rank, analysisRank), fontWeight = FontWeight.Bold)
+                        Text(stringResource(Res.string.analysis_description), color = muted)
+                        Button(
+                            enabled = analysisRank == 0 && developer.availableSkillPoints > 0,
+                            onClick = onUpgradeAnalysis
+                        ) { Text(stringResource(Res.string.upgrade_analysis)) }
+                    }
+                }
+                TrackerTab.HISTORY -> {
+                    val completed = issues.filter { it.status == IssueStatus.DONE }
+                    item { Text(stringResource(Res.string.closed_ticket_count, completed.size, issues.size)) }
+                    items(completed, key = { it.id }) { issue ->
+                        IssueSmallCard(issue = issue, onClick = { onIssueClick(issue) })
+                    }
+                }
+                TrackerTab.PROFILE -> item {
+                    Text(stringResource(Res.string.developer_profile), color = muted)
                 }
             }
         }

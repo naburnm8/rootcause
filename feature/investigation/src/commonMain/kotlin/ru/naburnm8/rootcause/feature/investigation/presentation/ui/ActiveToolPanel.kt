@@ -15,6 +15,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import org.jetbrains.compose.resources.stringResource
+import rootcause.feature.investigation.generated.resources.Res
+import rootcause.feature.investigation.generated.resources.diagnostic_cost
+import rootcause.feature.investigation.generated.resources.diagnostic_done
 import ru.naburnm8.rootcause.core.ds.border
 import ru.naburnm8.rootcause.core.ds.muted
 import ru.naburnm8.rootcause.core.ds.surface
@@ -59,11 +63,17 @@ fun ActiveToolPanel(
                         Text("Для этого инструмента нет специальных действий в сценарии", color = muted)
                     } else {
                         actions.forEach { action ->
+                            val completed = !action.repeatable && action.id in state.performedDiagnosticIds
                             OutlinedButton(
                                 onClick = { dispatch(GameAction.Diagnose(action.id)) },
                                 enabled = state.status == CaseStatus.ACTIVE,
                                 modifier = Modifier.fillMaxWidth()
-                            ) { Text("${action.title} · ${action.costMinutes} мин") }
+                            ) {
+                                Text(
+                                    if (completed) stringResource(Res.string.diagnostic_done, action.title)
+                                    else stringResource(Res.string.diagnostic_cost, action.title, action.costMinutes)
+                                )
+                            }
                         }
                     }
                 }

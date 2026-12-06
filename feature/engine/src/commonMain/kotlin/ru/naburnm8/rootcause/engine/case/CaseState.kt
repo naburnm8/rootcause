@@ -14,5 +14,7 @@ data class CaseState(
     val performedDiagnosticIds: Set<String> = emptySet(),
     val log: List<CaseLogEntry> = listOf(CaseLogEntry(0, CaseLogKind.SYSTEM, "Тикет принят в работу")),
     val lastResult: String = "",
-    val activeFixId: String? = null
+    val activeFixId: String? = null,
+    val fixTestPassed: Boolean? = null,
+    val rating: String? = null
 )
