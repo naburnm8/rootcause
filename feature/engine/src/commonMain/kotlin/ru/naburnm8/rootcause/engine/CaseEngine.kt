@@ -11,7 +11,7 @@ import ru.naburnm8.rootcause.engine.runner.RunnerScreen
 
 class CaseEngine(val definition: CaseDefinition) {
     init {
-        require(definition.schemaVersion == 1) { "Unsupported case schema ${definition.schemaVersion}" }
+        require(definition.schemaVersion == EngineConstants.EXPECTED_SCHEMA_VER) { "Unsupported case schema ${definition.schemaVersion}" }
         require(definition.softDeadline in 0..definition.hardDeadline)
         require(definition.screens.any { it.id == definition.initialScreenId })
     }

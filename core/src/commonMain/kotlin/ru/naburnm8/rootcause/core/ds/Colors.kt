@@ -13,6 +13,7 @@ val error = Color(0xFFE47C83)
 val text = Color(0xFFF0F4FA)
 val muted = Color(0xFFA9B7CB)
 val border = Color(0xFF405068)
+val raised = Color(0xFF304052)
 
 val rootCauseColorScheme = darkColorScheme(
     primary = accent,

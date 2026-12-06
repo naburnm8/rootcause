@@ -26,7 +26,7 @@ import ru.naburnm8.rootcause.core.ds.text
 import ru.naburnm8.rootcause.core.ds.warning
 
 @Composable
-internal fun TimeBudgetCard(
+fun TimeBudgetCard(
     modifier: Modifier = Modifier,
     spentMinutes: Int,
     softDeadlineMinutes: Int,

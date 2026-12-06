@@ -35,6 +35,10 @@ import ru.naburnm8.rootcause.core.ds.error
 import ru.naburnm8.rootcause.core.ds.muted
 import ru.naburnm8.rootcause.core.ds.surface
 import ru.naburnm8.rootcause.core.ds.text
+import ru.naburnm8.rootcause.core.ds.ui.InfoPill
+import ru.naburnm8.rootcause.core.ds.ui.MetadataItem
+import ru.naburnm8.rootcause.core.ds.ui.ResultCard
+import ru.naburnm8.rootcause.core.ds.ui.SectionTitle
 import ru.naburnm8.rootcause.core.ds.warning
 import ru.naburnm8.rootcause.feature.issuedetails.model.IssuePriority
 import ru.naburnm8.rootcause.feature.issuedetails.model.IssueStatus
@@ -138,11 +142,11 @@ fun IssueDetailsScreen(
                     Modifier.weight(1f),
                     "Expected",
                     details.expectedResult
-                    )
+                )
                 ResultCard(Modifier.weight(1f),
                     "Actual",
                     details.actualResult,
-                    )
+                )
             }
             HorizontalDivider(color = border)
             Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
@@ -158,61 +162,5 @@ fun IssueDetailsScreen(
             }
             Spacer(Modifier.height(4.dp))
         }
-    }
-}
-
-@Composable
-private fun InfoPill(
-    modifier: Modifier = Modifier,
-    label: String,
-    tint: Color
-) {
-    Surface(
-        modifier = modifier,
-        color = tint.copy(alpha = .13f),
-        shape = RoundedCornerShape(8.dp)
-    ) {
-        Text(label, color = tint, fontSize = 11.sp, modifier = Modifier.padding(horizontal = 9.dp, vertical = 6.dp))
-    }
-}
-
-@Composable
-private fun SectionTitle(
-    modifier: Modifier = Modifier,
-    label: String
-) {
-    Text(
-        modifier = modifier,
-        text = label,
-        fontWeight = FontWeight.Bold,
-        color = text,
-        fontSize = 16.sp
-    )
-}
-
-@Composable
-private fun ResultCard(
-    modifier: Modifier = Modifier,
-    label: String,
-    value: String,
-) {
-    Column(
-        modifier.background(surface, RoundedCornerShape(12.dp)).padding(12.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Text(label, color = muted, fontSize = 12.sp)
-        Text(value, color = text, fontSize = 13.sp, lineHeight = 18.sp)
-    }
-}
-
-@Composable
-private fun MetadataItem(
-    modifier: Modifier = Modifier,
-    label: String,
-    value: String,
-) {
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
-        Text(label, color = muted, fontSize = 12.sp)
-        Text(value, color = text, fontSize = 13.sp, fontWeight = FontWeight.Medium)
     }
 }
