@@ -8,6 +8,7 @@ import ru.naburnm8.rootcause.engine.GameAction
 import ru.naburnm8.rootcause.engine.campaign.PlayCampaign
 import ru.naburnm8.rootcause.engine.campaign.Ticket
 import ru.naburnm8.rootcause.engine.case.CaseState
+import ru.naburnm8.rootcause.engine.data.CampaignStorageIssue
 import ru.naburnm8.rootcause.engine.player.PlayerProgress
 import ru.naburnm8.rootcause.feature.omnitracker.presentation.tab.TrackerTab
 
@@ -22,17 +23,20 @@ internal data class CampaignUiState(
     val attempts: Map<String, CaseState>,
     val player: PlayerProgress,
     val destination: Destination = Destination.Tracker,
-    val trackerTab: TrackerTab = TrackerTab.ISSUES
+    val trackerTab: TrackerTab = TrackerTab.ISSUES,
+    val storageIssue: CampaignStorageIssue? = null,
+    val resetFailed: Boolean = false,
+    val restartCount: Int = 0
 )
 
 internal class CampaignViewModel(private val campaign: PlayCampaign) : ViewModel() {
     var state by mutableStateOf(
-        CampaignUiState(campaign.tickets, attempts(), campaign.player)
+        CampaignUiState(campaign.tickets, attempts(), campaign.player, storageIssue = campaign.storageIssue)
     )
         private set
 
     fun selectTab(tab: TrackerTab) {
-        state = state.copy(trackerTab = tab)
+        state = state.copy(trackerTab = tab, resetFailed = false)
     }
 
     fun openTicket(id: String) {
@@ -42,8 +46,8 @@ internal class CampaignViewModel(private val campaign: PlayCampaign) : ViewModel
 
     fun openInvestigation() {
         val details = state.destination as? Destination.Details ?: return
-        campaign.start(details.ticket)
-        publish(Destination.Investigation(details.ticket))
+        val attempt = campaign.start(details.ticket)
+        publish(if (attempt != null) Destination.Investigation(details.ticket) else details)
     }
 
     fun dispatch(action: GameAction) {
@@ -63,6 +67,19 @@ internal class CampaignViewModel(private val campaign: PlayCampaign) : ViewModel
         publish()
     }
 
+    fun resetProgress() {
+        if (!campaign.resetProgress()) {
+            state = state.copy(resetFailed = true)
+            return
+        }
+        state = CampaignUiState(
+            tickets = campaign.tickets,
+            attempts = emptyMap(),
+            player = campaign.player,
+            restartCount = state.restartCount + 1
+        )
+    }
+
     fun back() {
         val destination = when (val current = state.destination) {
             is Destination.Investigation -> Destination.Details(current.ticket)
@@ -73,7 +90,12 @@ internal class CampaignViewModel(private val campaign: PlayCampaign) : ViewModel
     }
 
     private fun publish(destination: Destination = state.destination) {
-        state = state.copy(attempts = attempts(), player = campaign.player, destination = destination)
+        state = state.copy(
+            attempts = attempts(),
+            player = campaign.player,
+            destination = destination,
+            storageIssue = campaign.storageIssue
+        )
     }
 
     private fun attempts(): Map<String, CaseState> = buildMap {

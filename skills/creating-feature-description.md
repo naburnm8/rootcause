@@ -1,3 +1,9 @@
+---
+name: creating-feature-description
+description: Describe a feature in a feature module
+---
+
+
 # Create feature description
 
 Proceed to create feature description only if you are prompted to by the user or the feature you're trying to write a description to doesn't have one.

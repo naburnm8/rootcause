@@ -1,3 +1,9 @@
+---
+name: ai-self-review
+description: Conduct an ai self-review of code changes
+---
+
+
 # AI self-review
 
 Use this when you are prompted to conduct an AI self-review, or it is implied by the task at hand.

@@ -3,4 +3,7 @@
     <string name="ticket_reporter">Лита · QA Engineer</string>
     <string name="ticket_assignee">You · Mobile Developer</string>
     <string name="open_attempt">Открыть попытку</string>
+    <string name="save_load_failed">Не удалось загрузить сохранение. Прогресс этой сессии не будет записан.</string>
+    <string name="save_write_failed">Не удалось сохранить изменение. Повтори действие.</string>
+    <string name="save_reset_failed">Не удалось удалить сохранение. Повтори сброс.</string>
 </resources>

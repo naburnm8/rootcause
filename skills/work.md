@@ -1,3 +1,8 @@
+---
+name: work
+description: Make code changes and add features
+---
+
 # Work (making changes to the code or creating a new feature)
 
 Use this when prompted to make changes to the code, or it is implied by the task at hand.

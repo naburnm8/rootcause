@@ -1,9 +1,11 @@
 package ru.naburnm8.rootcause.engine.case
 
+import kotlinx.serialization.Serializable
 import ru.naburnm8.rootcause.engine.case.hypothesis.HypothesisVerificationRecord
 import ru.naburnm8.rootcause.engine.case.log.CaseLogEntry
 import ru.naburnm8.rootcause.engine.case.log.CaseLogKind
 
+@Serializable
 data class CaseState(
     val screenId: String,
     val elapsedMinutes: Int = 0,

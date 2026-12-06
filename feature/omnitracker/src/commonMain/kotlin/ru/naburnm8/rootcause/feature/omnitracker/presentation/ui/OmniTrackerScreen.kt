@@ -6,6 +6,7 @@ import rootcause.feature.omnitracker.generated.resources.analysis_description
 import rootcause.feature.omnitracker.generated.resources.analysis_rank
 import rootcause.feature.omnitracker.generated.resources.closed_ticket_count
 import rootcause.feature.omnitracker.generated.resources.developer_profile
+import rootcause.feature.omnitracker.generated.resources.reset_progress
 import rootcause.feature.omnitracker.generated.resources.upgrade_analysis
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -66,7 +67,8 @@ fun OmniTrackerScreen(
     onTabClick: (TrackerTab) -> Unit = {},
     selectedTab: TrackerTab = TrackerTab.ISSUES,
     analysisRank: Int = 0,
-    onUpgradeAnalysis: () -> Unit = {}
+    onUpgradeAnalysis: () -> Unit = {},
+    onResetProgress: () -> Unit = {}
 ) {
     var selectedFilter by remember { mutableStateOf<IssueStatus?>(null) }
     val visibleIssues = remember(issues, selectedFilter) {
@@ -127,7 +129,10 @@ fun OmniTrackerScreen(
                     }
                 }
                 TrackerTab.PROFILE -> item {
-                    Text(stringResource(Res.string.developer_profile), color = muted)
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Text(stringResource(Res.string.developer_profile), color = muted)
+                        Button(onClick = onResetProgress) { Text(stringResource(Res.string.reset_progress)) }
+                    }
                 }
             }
         }
